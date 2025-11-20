@@ -104,6 +104,15 @@ const helpers = {
     }
     export const Fragment = "PreactFragment"
   `,
+  "/node_modules/solid-js/h/jsx-runtime.js": /* js */ `
+    const $$typeof = Symbol.for("solid.jsx");
+    export function jsx(type, props, key) {
+      return {
+        $$typeof, type, props, key
+      }
+    }
+    export const Fragment = Symbol.for("solid.fragment");
+  `,
 };
 
 function itBundledDevAndProd(
@@ -203,6 +212,41 @@ describe("bundler", () => {
     prodStdout: `
       [{"$$typeof":"Symbol(custom_jsx)","type":"div","props":{"props":123,"children":"Hello World"},"key":"undefined"},{"$$typeof":"Symbol(custom_jsx)","type":"Symbol(custom_dev.fragment)","props":{"children":"Fragment"},"key":"undefined"}]
     `,
+  });
+  itBundled("jsx/SolidJS", {
+    files: {
+      "/index.jsx": /* js*/ `
+        import { print } from 'bun-test-helpers'
+        print([<div class="hello">Hello Solid</div>, <>Fragment</>])
+      `,
+      ...helpers,
+    },
+    target: "bun",
+    jsx: {
+      importSource: "solid-js",
+    },
+    run: {
+      stdout: `
+        [{"$$typeof":"Symbol(solid.jsx)","type":"div","props":{"class":"hello","children":"Hello Solid"},"key":"undefined"},{"$$typeof":"Symbol(solid.jsx)","type":"Symbol(solid.fragment)","props":{"children":"Fragment"},"key":"undefined"}]
+      `,
+    },
+  });
+  itBundled("jsx/SolidJSPragma", {
+    files: {
+      "/index.jsx": /* js*/ `
+        /** @jsxImportSource solid-js */
+        import { print } from 'bun-test-helpers'
+        const Component = () => <div>Component</div>
+        print([<div class="container"><Component /></div>, <>Fragment</>])
+      `,
+      ...helpers,
+    },
+    target: "bun",
+    run: {
+      stdout: `
+        [{"$$typeof":"Symbol(solid.jsx)","type":"div","props":{"class":"container","children":{"$$typeof":"Symbol(solid.jsx)","type":"Function:Component","props":{},"key":"undefined"}},"key":"undefined"},{"$$typeof":"Symbol(solid.jsx)","type":"Symbol(solid.fragment)","props":{"children":"Fragment"},"key":"undefined"}]
+      `,
+    },
   });
   itBundledDevAndProd("jsx/Classic", {
     files: {

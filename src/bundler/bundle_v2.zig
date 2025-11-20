@@ -1859,11 +1859,19 @@ pub const BundleV2 = struct {
                 .parse = true,
                 .import_source = .{
                     .development = if (config.jsx.import_source.len > 0)
-                        try std.fmt.allocPrint(alloc, "{s}/jsx-dev-runtime", .{config.jsx.import_source})
+                        // Solid uses /h/jsx-runtime instead of /jsx-dev-runtime
+                        if (config.jsx.runtime == .solid)
+                            try std.fmt.allocPrint(alloc, "{s}/h/jsx-runtime", .{config.jsx.import_source})
+                        else
+                            try std.fmt.allocPrint(alloc, "{s}/jsx-dev-runtime", .{config.jsx.import_source})
                     else
                         "react/jsx-dev-runtime",
                     .production = if (config.jsx.import_source.len > 0)
-                        try std.fmt.allocPrint(alloc, "{s}/jsx-runtime", .{config.jsx.import_source})
+                        // Solid uses /h/jsx-runtime
+                        if (config.jsx.runtime == .solid)
+                            try std.fmt.allocPrint(alloc, "{s}/h/jsx-runtime", .{config.jsx.import_source})
+                        else
+                            try std.fmt.allocPrint(alloc, "{s}/jsx-runtime", .{config.jsx.import_source})
                     else
                         "react/jsx-runtime",
                 },

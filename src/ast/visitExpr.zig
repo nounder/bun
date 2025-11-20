@@ -192,7 +192,7 @@ pub fn VisitExpr(
             pub fn e_jsx_element(p: *P, expr: Expr, _: ExprIn) Expr {
                 const e_ = expr.data.e_jsx_element;
                 switch (comptime jsx_transform_type) {
-                    .react => {
+                    .react, .solid => {
                         const tag: Expr = tagger: {
                             if (e_.tag) |_tag| {
                                 break :tagger p.visitExpr(_tag);

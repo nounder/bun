@@ -911,6 +911,7 @@ pub const ImportOrRequireScanResults = struct {
 pub const JSXTransformType = enum {
     none,
     react,
+    solid,
 };
 
 pub const ImportItemForNamespaceMap = bun.StringArrayHashMap(LocRef);

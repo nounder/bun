@@ -1298,29 +1298,59 @@ pub const JSX = struct {
         }
 
         pub fn setImportSource(pragma: *Pragma, allocator: std.mem.Allocator) void {
-            strings.concatIfNeeded(
-                allocator,
-                &pragma.import_source.development,
-                &[_]string{
-                    pragma.package_name,
-                    "/jsx-dev-runtime",
-                },
-                &.{
-                    Defaults.ImportSourceDev,
-                },
-            ) catch unreachable;
+            // Solid uses a different path structure: solid-js/h/jsx-runtime
+            // Note: Solid doesn't have a separate jsx-dev-runtime
+            const is_solid = pragma.runtime == .solid;
 
-            strings.concatIfNeeded(
-                allocator,
-                &pragma.import_source.production,
-                &[_]string{
-                    pragma.package_name,
-                    "/jsx-runtime",
-                },
-                &.{
-                    Defaults.ImportSource,
-                },
-            ) catch unreachable;
+            if (is_solid) {
+                strings.concatIfNeeded(
+                    allocator,
+                    &pragma.import_source.development,
+                    &[_]string{
+                        pragma.package_name,
+                        "/h/jsx-runtime",
+                    },
+                    &.{
+                        Defaults.ImportSourceDev,
+                    },
+                ) catch unreachable;
+
+                strings.concatIfNeeded(
+                    allocator,
+                    &pragma.import_source.production,
+                    &[_]string{
+                        pragma.package_name,
+                        "/h/jsx-runtime",
+                    },
+                    &.{
+                        Defaults.ImportSource,
+                    },
+                ) catch unreachable;
+            } else {
+                strings.concatIfNeeded(
+                    allocator,
+                    &pragma.import_source.development,
+                    &[_]string{
+                        pragma.package_name,
+                        "/jsx-dev-runtime",
+                    },
+                    &.{
+                        Defaults.ImportSourceDev,
+                    },
+                ) catch unreachable;
+
+                strings.concatIfNeeded(
+                    allocator,
+                    &pragma.import_source.production,
+                    &[_]string{
+                        pragma.package_name,
+                        "/jsx-runtime",
+                    },
+                    &.{
+                        Defaults.ImportSource,
+                    },
+                ) catch unreachable;
+            }
         }
 
         pub fn setProduction(pragma: *Pragma, is_production: bool) void {
